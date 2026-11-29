@@ -177,7 +177,10 @@ const digitSum = n => String(Math.abs(n)).split('').reduce((a,b)=>a+Number(b),0)
 const purpleLeft = n => {
   if (n < 12) return n;   // ۰ تا ۱۱ مستقیم (۱۰=۱۰، ۱۱=۱۱)
   if (n === 12) return 1; // استثنا: ۱۲=۱
-  return n - 12;          // ۱۳=۱، ۱۴=۲، ... (تا آخر)
+  if (n === 13) return 2; // استثنا: ۱۳=۲
+  if (n <= 22) return n - 12; // ۱۴=۲، ۱۵=۳، ... ۲۲=۱۰
+  const r = n % 11;       // از ۲۳ به بالا: باقی‌مانده بر ۱۱ (۲۴=۲، ۲۳=۱)، مضرب ۱۱ = ۱۱
+  return r === 0 ? 11 : r;
 };
 
 // تبدیل رقم فارسی/عربی به انگلیسی و خواندن عدد؛ ورودی نامعتبر = صفر
@@ -427,5 +430,5 @@ applyLang();
 document.addEventListener('DOMContentLoaded',function(){ var eb=document.getElementById('exitBtn'); if(eb) eb.onclick=function(){ if(history.length>1) history.back(); else location.href='index.html'; }; });
 </script>
 <button id="exitBtn" type="button" aria-label="خروج" style="position:fixed;top:8px;right:8px;width:40px;height:40px;border-radius:10px;border:1px solid #7c4dff;background:#7c4dff;color:#fff;font-size:24px;line-height:1;z-index:50;cursor:pointer">×</button>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a61d2a495d2d5e53',t:'MTc5NTkwODY3Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a61d2a495d2d5e53',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6246a7f6c332bfa',t:'MTc5NTk4NDcwNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6246a7f6c332bfa',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
