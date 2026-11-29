@@ -144,6 +144,7 @@
   <div class="multrow"><span data-i18n="mult"></span> <input id="mult" inputmode="numeric"></div>
   </div>
   <div id="ext"></div>
+  <div id="steps"></div>
   <footer class="social">
     <div class="row">
       <a id="lnkBlog" target="_blank" rel="noopener"><span>F.O.R.M.U.L <span data-i18n="blog"></span></span><img src="data:image/png;base64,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" alt=""></a>
@@ -257,7 +258,7 @@ const digitSum = n => String(Math.abs(n)).split('').reduce((a,b)=>a+Number(b),0)
 const purpleLeft = n => { const a = Math.abs(n); if (a === 0) return 0; const r = a % 11; return r === 0 ? 11 : r; };
 
 function toNum(s){
-  const t = String(s||'').replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0)-0x06F0)).trim();
+  const t = String(s||'').replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0)-0x06F0)).replace(/[\u2212\u2013\u2012\uFE63\uFF0D]/g, '-').trim();
   const n = parseFloat(t);
   return Number.isFinite(n) ? n : NaN;
 }
@@ -268,7 +269,9 @@ function readVals(){
     const el = gridEl.querySelector('input[data-c="'+c+'"]');
     const raw = el ? el.value : '';
     const n = toNum(raw);
-    const signed = Number.isNaN(n) ? NaN : (neg ? -Math.abs(n) : Math.abs(n));
+    // علامت تایپ‌شده (−) همیشه معتبر است؛ اگر نبود، علامت کلی انتخاب‌شده اعمال می‌شود
+    const typedNeg = n < 0;
+    const signed = Number.isNaN(n) ? NaN : ((typedNeg || neg) ? -Math.abs(n) : Math.abs(n));
     return { raw: raw, n: n, signed: signed };
   });
 }
@@ -280,9 +283,34 @@ function stk(parts, res){
   const body = parts.map((p,i)=>'<div'+(i===parts.length-1?' class="ln"':'')+'>'+p+'</div>').join('');
   return '<div class="stk">'+body+'<div class="res">'+res+'</div></div>';
 }
+// معادلهٔ منفی شماره ۲ (طبق نمونهٔ کاربر):
+// a = کل − کوچک‌ترین ؛ b = a − ds(کوچک‌ترین) ؛ c = a + b ؛ ستون چپ: ds(c) ؛ ستون راست: ds(a)+ds(b) ؛ نتیجه: ds(ستون راست)
+// کوچک‌ترین = کوچک‌ترین عدد با علامت (مثلاً −۱۳ از −۱۲ و −۱۳ → ۱۳)
+function negHtml(nums){
+  const total = sumOf(nums);
+  const small = Math.abs(Math.min(...nums));
+  const sdn = x => -digitSum(x);
+  const a = total + opSign() * small;
+  const dsS = digitSum(small);
+  const b = a - dsS;
+  const c = a + b;
+  const dsA = sdn(a), dsB = sdn(b);
+  const chain = dsA + dsB;
+  const left = sdn(c);
+  const fin = sdn(chain);
+  const ln = (x)=>'<div>'+x+'</div>';
+  return '<div class="neg2">'
+    + '<div class="row">'+total+' '+(opSign()>0?'+':'−')+' '+small+' = '+a+'<span style="margin-inline-start:14px">'+dsA+'</span></div>'
+    + '<div class="row">'+a+' − '+dsS+' = '+b+'<span style="margin-inline-start:14px">'+dsB+'</span></div>'
+    + '<div class="row">'+a+' − '+Math.abs(b)+' = '+c+'</div>'
+    + '<div class="row" style="margin-top:6px">'+left+'<span style="margin-inline-start:24px">'+chain+'</span></div>'
+    + '<div class="row res">'+fin+'</div>'
+    + '</div>';
+}
 function calcHtml(sums){
   const sorted = [...sums].sort((a,b)=>b-a);
   const total = sumOf(sorted);
+  if (total < 0) return negHtml(sums);
   const small = Math.min(...sums.map(v => Math.abs(v)));
   const sg = total < 0 ? -1 : 1;           // اگر کل منفی باشد همه چیز منفی است
   const sd = x => sg * digitSum(x);
@@ -304,8 +332,9 @@ function calcHtml(sums){
   return '<div class="top">'+mid+'</div><div class="pair">'+left+right+'</div>';
 }
 function extraHtml(nums, M){
-  const total = sumOf(nums), small = Math.min(...nums.map(v => Math.abs(v))), diff = total + opSign() * small;
+  const total = sumOf(nums), small = Math.min(...nums.map(v => Math.abs(v)));
   const sg = total < 0 ? -1 : 1;
+  const diff = total + opSign() * small;
   const sum2 = total + diff;
   const pl = sg * purpleLeft(sum2);
   const chainAbs = digitSum(total) + digitSum(diff);
@@ -320,7 +349,8 @@ function extraHtml(nums, M){
   return '<div>' + L + ' × ' + M + ' = ' + H + ' &nbsp; ' + T('height') + '</div>' +
          '<div>' + wrapD(digitsH) + ' = ' + dH + '</div>' +
          '<div>' + wrapD(digitsL) + ' = ' + C + ' &nbsp; ' + T('candles') + '</div>' +
-         '<div>' + C + ' − ' + negNum(dH) + ' = ' + W + ' &nbsp; ' + T('waiting') + '</div>';
+         '<div>' + C + ' − ' + negNum(dH) + ' = ' + W + ' &nbsp; ' + T('waiting') + '</div>' +
+         '<div style="margin-top:8px">' + M + ' − ' + Math.abs(W) + ' = ' + (M - Math.abs(W)) + '</div>';
 }
 function updateExt(nums){
   const box = document.getElementById('ext');
@@ -329,6 +359,65 @@ function updateExt(nums){
   const M = Number(raw);
   if (!Number.isInteger(M) || M < 0) { box.innerHTML = '<div style="color:var(--res)">'+T('errMult')+'</div>'; return; }
   box.innerHTML = extraHtml(nums, M);
+}
+// ---- سه معادلهٔ معطل: دو نماد (+ و −) هر کدام یک معادلهٔ جمع، سپس معادلهٔ سوم از دو بنفش ----
+function stepPurple(n){            // جدول بنفش: ۱۰=۱۰، ۱۱=۱۱، ۱۲=۱، ۱۳=۱، ۱۴=۲ … ۲۲=۱۰، ۲۳=۱ (از ۲۳ به بالا باقی‌مانده بر ۱۱)
+  if (n < 12) return n;
+  if (n === 12) return 1;
+  if (n <= 22) return n - 12;
+  const r = n % 11;
+  return r === 0 ? 11 : r;
+}
+function digitRoot(n){             // جمع ارقام تا تک‌رقمی شدن (خروجی ستون چپ)
+  let x = Math.abs(n);
+  while (x >= 10) x = digitSum(x);
+  return x;
+}
+function plusEq(nums){             // معادلهٔ جمع: مرحلهٔ اول تفریق ds(کوچک‌ترین)، مرحلهٔ دوم جمع
+  const total = sumOf(nums);
+  const small = Math.min(...nums.map(v => Math.abs(v)));
+  const dsS = digitSum(small);
+  const diff = total - dsS;
+  const sum2 = total + diff;
+  const dsT = digitSum(total), dsD = digitSum(diff);
+  const chain = dsT + dsD;
+  return { body: nums.map((v,i) => (i ? '+' : '') + v).join(''), total, dsS, diff, sum2,
+           dsT, dsD, chain, purple: stepPurple(chain), out: digitRoot(sum2) };
+}
+function groupNums(nums, M, s){    // سه عدد هر نماد: ds(ارتفاع)، تعداد کندل، معطل (قدر مطلق)
+  const total = sumOf(nums), small = Math.min(...nums.map(v => Math.abs(v)));
+  const sg = total < 0 ? -1 : 1;
+  const diff = total + s * small;
+  const sum2 = total + diff;
+  const pl = sg * purpleLeft(sum2);
+  const chainAbs = digitSum(total) + digitSum(diff);
+  const suffix = digitSum(sum2) < 10 ? 0 : sg * purpleLeft(chainAbs);
+  const L = pl + suffix, H = L * M, dH = sg * digitSum(H);
+  const C = sg * (digitSum(L) + digitSum(M)), W = C - dH;
+  return [Math.abs(dH), Math.abs(C), Math.abs(W)];
+}
+function stepBlock(label, e){
+  // همان شکل ستونی اپ محاسبه: بالا ds(کوچک‌ترین)، چپ جمع و تفریق، راست ارقام و بنفش
+  const l1 = digitSum(e.sum2), l2 = digitSum(l1);
+  const left = '<div class="side"><div class="stk"><div>' + e.total + '</div><div>' + e.diff + '</div><div class="ln">' + e.sum2 + '</div><div class="res ln">' + l1 + '</div><div class="res">' + l2 + '</div></div></div>';
+  const right = '<div class="side">' + stk([e.dsT, e.dsD, e.chain], e.out) + '<span class="badge">' + e.purple + '</span></div>';
+  return '<div style="margin-top:12px;color:#cbbcf0;font-size:13px">' + label + '</div>'
+    + '<div class="top"><div class="mid">' + e.dsS + '</div></div>'
+    + '<div dir="ltr" class="pair">' + left + right + '</div>';
+}
+function stepEqs(nums, M){
+  const plus = plusEq(groupNums(nums, M, 1));
+  const minus = plusEq(groupNums(nums, M, -1));
+  const third = plusEq([24, plus.purple, minus.purple]);   // معادلهٔ ۳ = ۲۴ + بنفش ردیف ۲ + بنفش ردیف ۳
+  return stepBlock('نماد +', plus) + stepBlock('نماد −', minus) + stepBlock('معادلهٔ ۳ (از دو بنفش)', third);
+}
+function updateSteps(nums){
+  const box = document.getElementById('steps');
+  if (!box) return;
+  const raw = document.getElementById('mult').value.trim();
+  const M = Number(raw);
+  if (raw === '' || !Number.isInteger(M) || M < 0 || nums.length === 0) { box.innerHTML = ''; return; }
+  box.innerHTML = stepEqs(nums, M);
 }
 function update(){
   const vals = readVals();
@@ -339,6 +428,7 @@ function update(){
     document.getElementById('total').textContent = '';
     document.getElementById('calc').innerHTML = '';
     document.getElementById('ext').innerHTML = '';
+    document.getElementById('steps').innerHTML = '';
     return;
   }
   err.textContent = '';
@@ -346,6 +436,7 @@ function update(){
   document.getElementById('total').textContent = signedExpr(sorted) + ' = ' + sumOf(sorted);
   document.getElementById('calc').innerHTML = calcHtml(nums);
   updateExt(nums);
+  updateSteps(nums);
 }
 function build(prev){
   let h = '<tr>';
@@ -484,5 +575,5 @@ applyTheme(THEME);
 applyLang();
 build(null);
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62241fc3aefd37e',t:'MTc5NTk2MjA3NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62241fc3aefd37e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
