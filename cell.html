@@ -361,12 +361,9 @@ function updateExt(nums){
   box.innerHTML = extraHtml(nums, M);
 }
 // ---- سه معادلهٔ معطل: دو نماد (+ و −) هر کدام یک معادلهٔ جمع، سپس معادلهٔ سوم از دو بنفش ----
-function stepPurple(n){            // جدول بنفش: ۱۰=۱۰، ۱۱=۱۱، ۱۲=۱، ۱۳=۱، ۱۴=۲ … ۲۲=۱۰، ۲۳=۱ (از ۲۳ به بالا باقی‌مانده بر ۱۱)
+function stepPurple(n){            // جدول بنفش معطلی: ۱۰=۱۰، ۱۱=۱۱، ۱۲=۱، ۱۳=۲، ۱۴=۳، ۱۵=۴، ۱۶=۵ (از ۱۲ به بعد n−۱۱)
   if (n < 12) return n;
-  if (n === 12) return 1;
-  if (n <= 22) return n - 12;
-  const r = n % 11;
-  return r === 0 ? 11 : r;
+  return n - 11;
 }
 function digitRoot(n){             // جمع ارقام تا تک‌رقمی شدن (خروجی ستون چپ)
   let x = Math.abs(n);
@@ -575,5 +572,5 @@ applyTheme(THEME);
 applyLang();
 build(null);
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62241fc3aefd37e',t:'MTc5NTk2MjA3NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62241fc3aefd37e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a622b64f2c478ece',t:'MTc5NTk2Njg0MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a622b64f2c478ece',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
