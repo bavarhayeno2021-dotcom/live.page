@@ -248,7 +248,7 @@ function renderPosCols(){
         msel.onchange=function(){cell.t=msel.value;persistAll();};
         td.append(msel);
       }else{
-        var pbv=state.pub&&state.pub[p];var pv="";if(pbv){if(k===0)pv=pbv.start||"";else if(k===1)pv=pbv.t1||"";else if(k===2)pv=pbv.t2||"";else if(k>=3&&k<=6)pv=String(pbv.cn||"").split(/\s+/)[k-3]||"";}var pinp=document.createElement("input");pinp.type=(k<=2)?"datetime-local":"text";pinp.className="ltr";pinp.style.width="100%";pinp.value=(k<=2&&pv)?String(pv).replace(" ","T").slice(0,16):(pv||"");pinp.onchange=function(){if(!Array.isArray(state.pub)) state.pub=Array.from({length:6},function(){return null;});var b=state.pub[p]||(state.pub[p]={label:"",start:"",t1:"",t2:"",cn:"",entry:"",count:"",exit:""});var v=(k<=2?String(pinp.value).replace("T"," "):pinp.value).trim();if(k===0) b.start=v; else if(k===1) b.t1=v; else if(k===2) b.t2=v;else { var a=String(b.cn||"").split(/\s+/); while(a.length<3) a.push(""); a[k-3]=v; b.cn=a.slice(0,3).join(" ").trim(); }persistAll(); renderPosCols();};td.append(pinp);td.append(checkLbl(cell));
+        var pbv=state.pub&&state.pub[p];var pv="";if(pbv){if(k===0)pv=pbv.start||"";else if(k===1)pv=pbv.t1||"";else if(k===2)pv=pbv.t2||"";else if(k>=3&&k<=6)pv=String(pbv.cn||"").split(/\s+/)[k-3]||"";}var pinp=document.createElement("input");pinp.type=(k<=2)?"datetime-local":"text";pinp.className="ltr";pinp.style.width="100%";pinp.value=(k<=2&&pv)?String(pv).replace(" ","T").slice(0,16):(pv||"");pinp.onchange=function(){if(!Array.isArray(state.pub)) state.pub=Array.from({length:6},function(){return null;});var b=state.pub[p]||(state.pub[p]={label:"",start:"",t1:"",t2:"",cn:"",entry:"",count:"",exit:""});var v=(k<=2?String(pinp.value).replace("T"," "):pinp.value).trim();if(k===0) b.start=v; else if(k===1) b.t1=v; else if(k===2) b.t2=v;else { var a=String(b.cn||"").split(/\s+/); while(a.length<4) a.push(""); a[k-3]=v; b.cn=a.slice(0,4).join(" ").trim(); }persistAll(); renderPosCols();};td.append(pinp);td.append(checkLbl(cell));
       }
     });
   });
@@ -272,7 +272,7 @@ window.getFilmQueue1=function(){
     if(!ticked)continue;
     var q=pos[i]||{};
     var ex=(state.extra&&state.extra[i])||{};
-    out.push({pos:i+1,label:q.label||('P'+(i+1)),timers:q.timers||[],candles:(function(){var cc=[3,4,5,6].map(function(k){var c=(state.cols&&state.cols[i]&&state.cols[i][k])||{};return String(c.t||'');});return cc.some(function(v){return v!=='';})?cc:(q.candles||[]);})(),entry:studioDT((state.positions[i]||{}).entryDate,(state.positions[i]||{}).entryTime)||q.entry||{},exit:studioDT((state.positions[i]||{}).endDate,(state.positions[i]||{}).endTime)||q.exit||{},start:q.start||{},count:(t[1]&&t[1].t)||'',wait:ex.w||'',fix:ex.f||'',height:ex.h||'',sym:ex.sym||'',side:ex.side||'',model:(state.cols&&state.cols[i]&&state.cols[i][7]&&state.cols[i][7].t)||''});
+    out.push({pos:i+1,label:q.label||('P'+(i+1)),timers:(function(){var pb=(state.pub&&state.pub[i])||{};var qt=q.timers||[];if(!pb.t1&&!pb.t2)return qt;return [0,1].map(function(j){var o=qt[j]||{};var tv=j===0?pb.t1:pb.t2;return tv?{value:o.value||'',time:tv}:o;});})(),candles:(function(){var pb=(state.pub&&state.pub[i])||{};var parts=String(pb.cn||'').split(/\s+/).filter(Boolean);var cc=[0,1,2,3].map(function(j){return parts[j]||'';});return cc.some(function(v){return v!=='';})?cc:(q.candles||[]);})(),entry:studioDT((state.positions[i]||{}).entryDate,(state.positions[i]||{}).entryTime)||q.entry||{},exit:studioDT((state.positions[i]||{}).endDate,(state.positions[i]||{}).endTime)||q.exit||{},start:(function(){var pb=(state.pub&&state.pub[i])||{};return pb.start?{time:pb.start}:(q.start||{});})(),count:(t[1]&&t[1].t)||'',wait:ex.w||'',fix:ex.f||'',height:ex.h||'',sym:ex.sym||'',side:ex.side||'',model:(state.cols&&state.cols[i]&&state.cols[i][7]&&state.cols[i][7].t)||''});
   }
   return out;
 };
@@ -941,4 +941,60 @@ document.getElementById("film0Btn").onclick=function(){window.__filmPage="film0.
   mk('dtEntry','entryDate','entryTime'); mk('dtEnd','endDate','endTime');
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6293ea29daedca8',t:'MTc5NjAzNTMzOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6293ea29daedca8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>
+
+<script>
+(function(){
+  function link(inputId, btnId, makeUrl){
+    var inp=document.getElementById(inputId); if(!inp||document.getElementById(btnId)) return;
+    var a=document.createElement('a'); a.id=btnId; a.target='_blank'; a.rel='noopener';
+    a.textContent='باز کردن'; a.style.cssText='margin-inline-start:6px;padding:4px 10px;border-radius:8px;background:#2f735e;color:#fff;text-decoration:none;font-size:12px;white-space:nowrap;';
+    inp.insertAdjacentElement('afterend', a);
+    function upd(){ var v=(inp.value||'').trim(); var u=v?makeUrl(v):'#'; a.href=u; a.style.opacity=v?'1':'.5'; }
+    inp.addEventListener('input',upd); upd();
+  }
+  link('socYT','socYTLink',function(v){ return 'https://www.youtube.com/'+(v.charAt(0)==='@'?v:'@'+v); });
+  link('socIG','socIGLink',function(v){ return 'https://www.instagram.com/'+v.replace(/^@/,'').replace(/\/+$/,'')+'/'; });
+})();
+</script>
+
+<button id="eqPullBtn" type="button" style="position:fixed;bottom:12px;right:12px;z-index:99999;padding:10px 14px;border-radius:10px;border:0;background:#2f735e;color:#fff;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)">⬇ دریافت از معادلات</button>
+<script>
+(function(){
+  var URL0='https://jwzolxpyfxtnrcvnrwds.supabase.co';
+  var KEY0='sb_publishable_Ji8dEtvZ7LWz7zKNzI0fgA_hjnAjgNz';
+  async function pullEq(){
+    var btn=document.getElementById('eqPullBtn'); btn.disabled=true;
+    try{
+      var r=await fetch(URL0+'/rest/v1/eq_transfer?id=eq.1&select=payload',{headers:{apikey:KEY0,Authorization:'Bearer '+KEY0}});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      var rows=await r.json();
+      var d=rows&&rows[0]&&rows[0].payload;
+      if(!d||!Array.isArray(d.positions)||!d.positions.length){alert('هنوز انتقالی از معادلات ثبت نشده است.');return;}
+      var N=Math.max(1,Math.min(6,d.positions.length));
+      state.count=N;
+      state.selection=state.selection.map(function(){return Array.from({length:6},function(_,j){return j<N;});});
+      if(!Array.isArray(state.pub)) state.pub=Array.from({length:6},function(){return null;});
+      for(var p=0;p<6;p++){
+        if(p>=N){ state.pub[p]=null; continue; }
+        var q=d.positions[p]||{};
+        var old=state.pub[p]||{};
+        /* فقط نقطهٔ شروع و تایم ۱ و ۲ منتقل می‌شود؛ کندل‌ها دست‌نخورده می‌مانند */
+        state.pub[p]=Object.assign({},old,{
+          label:'P'+(p+1),
+          start:(q.start||''),
+          t1:(q.t1&&q.t1.time)||'',
+          t2:(q.t2&&q.t2.time)||''
+        });
+      }
+      persistAll();
+      if(typeof renderPosCols==='function') renderPosCols();
+      if(typeof drawChecks==='function') drawChecks();
+      if(typeof drawPosTabs==='function') drawPosTabs();
+      alert('دریافت شد: '+N+' پوزیشن');
+    }catch(e){ alert('دریافت انجام نشد: '+e.message); }
+    finally{ btn.disabled=false; }
+  }
+  document.getElementById('eqPullBtn').addEventListener('click',pullEq);
+})();
+</script>
+</body></html>
