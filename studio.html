@@ -335,6 +335,23 @@ async function transferPosition(num){
     try{localStorage.setItem(KEY,JSON.stringify({yt:yt.value.trim(),ig:ig.value.trim()}));if(st)st.textContent='ذخیره شد.';}catch(_){if(st)st.textContent='ذخیره نشد.';}
   }
   yt.addEventListener('input',save); ig.addEventListener('input',save);
+window.__eqPullApply=function(d){
+  var N=Math.max(1,Math.min(6,d.positions.length));
+  state.count=N;
+  state.selection=state.selection.map(function(){return Array.from({length:6},function(_,j){return j<N;});});
+  if(!Array.isArray(state.pub)) state.pub=Array.from({length:6},function(){return null;});
+  for(var p=0;p<6;p++){
+    if(p>=N){ state.pub[p]=null; continue; }
+    var q=d.positions[p]||{};
+    var old=state.pub[p]||{};
+    state.pub[p]=Object.assign({},old,{label:'P'+(p+1),start:(q.start||''),t1:(q.t1&&q.t1.time)||'',t2:(q.t2&&q.t2.time)||''});
+  }
+  persistAll();
+  if(typeof renderPosCols==='function') renderPosCols();
+  if(typeof drawChecks==='function') drawChecks();
+  if(typeof drawPosTabs==='function') drawPosTabs();
+  return N;
+};
 })();
 // Minimal XLSX writer. Text is stored as inline strings, not executable formulas.
 const enc=new TextEncoder(),bytes=s=>enc.encode(s),u16=n=>[n&255,n>>>8&255],u32=n=>[n&255,n>>>8&255,n>>>16&255,n>>>24&255];const crcTable=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;crcTable[i]=c>>>0}function crc(d){let c=0xffffffff;for(const x of d)c=crcTable[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0}function zip(files){let chunks=[],central=[],offset=0;for(const [name,str] of files){let n=bytes(name),d=bytes(str),c=crc(d);let h=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),...u32(c),...u32(d.length),...u32(d.length),...u16(n.length),...u16(0)]);chunks.push(h,n,d);let ch=new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),...u32(c),...u32(d.length),...u32(d.length),...u16(n.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset)]);central.push(ch,n);offset+=h.length+n.length+d.length}let size=central.reduce((a,x)=>a+x.length,0),end=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(size),...u32(offset),...u16(0)]);return new Blob([...chunks,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}function xml(s){return String(s??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -970,26 +987,8 @@ document.getElementById("film0Btn").onclick=function(){window.__filmPage="film0.
       var rows=await r.json();
       var d=rows&&rows[0]&&rows[0].payload;
       if(!d||!Array.isArray(d.positions)||!d.positions.length){alert('هنوز انتقالی از معادلات ثبت نشده است.');return;}
-      var N=Math.max(1,Math.min(6,d.positions.length));
-      state.count=N;
-      state.selection=state.selection.map(function(){return Array.from({length:6},function(_,j){return j<N;});});
-      if(!Array.isArray(state.pub)) state.pub=Array.from({length:6},function(){return null;});
-      for(var p=0;p<6;p++){
-        if(p>=N){ state.pub[p]=null; continue; }
-        var q=d.positions[p]||{};
-        var old=state.pub[p]||{};
-        /* فقط نقطهٔ شروع و تایم ۱ و ۲ منتقل می‌شود؛ کندل‌ها دست‌نخورده می‌مانند */
-        state.pub[p]=Object.assign({},old,{
-          label:'P'+(p+1),
-          start:(q.start||''),
-          t1:(q.t1&&q.t1.time)||'',
-          t2:(q.t2&&q.t2.time)||''
-        });
-      }
-      persistAll();
-      if(typeof renderPosCols==='function') renderPosCols();
-      if(typeof drawChecks==='function') drawChecks();
-      if(typeof drawPosTabs==='function') drawPosTabs();
+      if(typeof window.__eqPullApply!=='function') throw new Error('بخش استودیو آماده نیست');
+      var N=window.__eqPullApply(d);
       alert('دریافت شد: '+N+' پوزیشن');
     }catch(e){ alert('دریافت انجام نشد: '+e.message); }
     finally{ btn.disabled=false; }
@@ -997,4 +996,5 @@ document.getElementById("film0Btn").onclick=function(){window.__filmPage="film0.
   document.getElementById('eqPullBtn').addEventListener('click',pullEq);
 })();
 </script>
-</body></html>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62ad66d9b1ce635',t:'MTc5NjA1MjA0MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62ad66d9b1ce635',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>
