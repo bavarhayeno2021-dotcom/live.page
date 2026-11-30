@@ -572,5 +572,81 @@ applyTheme(THEME);
 applyLang();
 build(null);
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a622b64f2c478ece',t:'MTc5NTk2Njg0MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a622b64f2c478ece',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+
+<div id="eqBox" style="max-width:720px;margin:14px auto;padding:12px;border:1px solid #7c3aed;border-radius:12px;background:rgba(124,58,237,.08);direction:rtl;font-family:Tahoma,Arial,sans-serif">
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
+    <button id="eqGetBtn" type="button" style="padding:8px 12px;border-radius:8px;border:0;background:#7c3aed;color:#fff;font-weight:700;cursor:pointer">⬇ دریافت از معادلات</button>
+    <label style="display:inline-flex;gap:6px;align-items:center">شمارهٔ پوزیشن <input id="eqPosNo" inputmode="numeric" style="width:60px;padding:4px;border-radius:6px;border:1px solid #888"></label>
+    <span id="eqMsg" style="font-size:13px;color:#c4b5fd"></span>
+  </div>
+  <div id="eqList"></div>
+</div>
+<script>
+(function(){
+  var EQ_URL0='https://jwzolxpyfxtnrcvnrwds.supabase.co';
+  var EQ_KEY0='sb_publishable_Ji8dEtvZ7LWz7zKNzI0fgA_hjnAjgNz';
+  var eqData=null;
+  function msg(t){document.getElementById('eqMsg').textContent=t;}
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function fields(p){
+    return [
+      {k:'تایم ۱', v:p.t1&&p.t1.value},
+      {k:'تایم ۲', v:p.t2&&p.t2.value},
+      {k:'کندل ۱', v:(p.candles||[])[0]},
+      {k:'کندل ۲', v:(p.candles||[])[1]},
+      {k:'کندل ۳', v:(p.candles||[])[2]}
+    ];
+  }
+  function render(){
+    var box=document.getElementById('eqList');
+    var list=(eqData&&eqData.positions)?eqData.positions:[1,2,3,4,5,6].map(function(n){return {pos:n,t1:{},t2:{},candles:[]};});
+    box.innerHTML=list.map(function(p){
+      var chips=fields(p).map(function(f,j){
+        var v=(f.v==null||f.v==='')?'—':f.v;
+        return '<span style="display:inline-flex;gap:4px;align-items:center;padding:4px 8px;margin:3px;border-radius:8px;background:#1e1b2e;color:#e9d5ff">'+esc(f.k)+': <b>'+esc(v)+'</b> <button type="button" data-v="'+esc(v)+'" data-idx="'+p.pos+'-'+j+'" class="eqPick" title="انتخاب برای ×" style="border:0;background:transparent;cursor:pointer;font-size:16px">🎯</button></span>';
+      }).join('');
+      return '<div style="margin:8px 0;padding:8px;border-radius:10px;background:#140f22"><div style="color:#c4b5fd;font-weight:700;margin-bottom:4px">پوزیشن '+p.pos+'</div>'+chips+'</div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.eqPick'),function(b){
+      b.addEventListener('click',function(){
+        var mult=document.getElementById('mult');
+        mult.value=b.getAttribute('data-v')==='—'?'':b.getAttribute('data-v');
+        mult.dispatchEvent(new Event('input',{bubbles:true}));
+        msg('در خانهٔ × نوشته شد و محاسبه اجرا شد.');
+      });
+    });
+  }
+  function fillBoxes(pos){
+    if(!eqData||!eqData.positions) return msg('ابتدا دریافت را بزن.');
+    var p=eqData.positions.find(function(x){return Number(x.pos)===Number(pos);});
+    if(!p) return msg('پوزیشن '+pos+' در انتقال نیست.');
+    var vals=fields(p).map(function(f){return (f.v==null)?'':String(f.v);});
+    N=5;
+    build(vals);
+    msg('پوزیشن '+pos+' در ۵ خانه نوشته شد.');
+  }
+  async function getEq(){
+    var btn=document.getElementById('eqGetBtn'); btn.disabled=true;
+    try{
+      var r=await fetch(EQ_URL0+'/rest/v1/eq_transfer?id=eq.1&select=payload',{headers:{apikey:EQ_KEY0,Authorization:'Bearer '+EQ_KEY0}});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      var rows=await r.json();
+      var d=rows&&rows[0]&&rows[0].payload;
+      if(!d||!Array.isArray(d.positions)||!d.positions.length){msg('هنوز انتقالی ثبت نشده است.');eqData=null;render();return;}
+      eqData=d; render(); msg(d.positions.length+' پوزیشن دریافت شد.');
+    }catch(e){ msg('دریافت انجام نشد: '+e.message); }
+    finally{ btn.disabled=false; }
+  }
+  document.getElementById('eqGetBtn').addEventListener('click',getEq);
+  var topBox=document.getElementById('eqBox');
+  if(topBox) document.body.insertBefore(topBox,document.body.firstChild);
+  render();
+  msg('هنوز انتقالی دریافت نشده است. دکمهٔ دریافت را بزن.');
+  document.getElementById('eqPosNo').addEventListener('change',function(e){
+    var n=parseInt(String(e.target.value).replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0);}),10);
+    if(Number.isFinite(n)) fillBoxes(n);
+  });
+})();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a629dbf1cb843835',t:'MTc5NjA0MTc4Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a629dbf1cb843835',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
