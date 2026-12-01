@@ -84,8 +84,13 @@ if(FILM_DATA){
   var tms=FD.timers||[], cds=FD.candles||[];
   var tEntry=(FD.entry&&FD.entry.time)||'', tExit=(FD.exit&&FD.exit.time)||'';
   var tmTxt=function(k){ var x=tms[k]; return x? dash(x.value)+' ('+tmHM(x.time)+')' : '—'; };
-  var MODEL_NUMS=cds.filter(function(v){return v!==undefined&&v!==null&&String(v).trim()!=='';}).join('، ');
   var MODEL_NAME=FD.model||'—';
+  var MODEL_CDS=cds.filter(function(v){return v!==undefined&&v!==null&&String(v).trim()!=='';});
+  if(MODEL_NAME==='مدل ۲ کندل🕯🕯 هم‌سطح') MODEL_CDS=MODEL_CDS.slice(-2);
+  if(MODEL_NAME==='مدل ۳ کندل 🕯🕯🕯 هم‌سطح') MODEL_CDS=MODEL_CDS.slice(-3);
+  if(MODEL_NAME==='مدل ۴ کندل 🕯🕯🕯🕯 حاصل جمع هم‌سطح') MODEL_CDS=[];
+  var MODEL_TMS=tms.filter(function(x){return x&&String(x.value).trim()!=='';}).map(function(x){return String(x.value);});
+  var MODEL_NUMS='';
   NAR_L1='و زمینه‌سازی برای اجرای مدل پوزیشن از نوع '+MODEL_NAME;
   var tStart0=(FD.start&&FD.start.time)||'';
   SCAN_ITEMS=[
@@ -118,7 +123,8 @@ if(FILM_DATA){
     'مدل ۳ کندل 🕯🕯🕯 هم‌سطح':'مدل ۳ کندل هم‌سطح',
     'مدل ۴ کندل 🕯🕯🕯🕯 حاصل جمع هم‌سطح':'مدل ۴ کندل: حاصل جمع هم‌سطح'
   };
-  var mText='مدل پوزیشن: '+MODEL_NAME+(MODEL_NUMS?'   🕯 '+MODEL_NUMS:'');
+  var mText='مدل پوزیشن: '+MODEL_NAME+(MODEL_NUMS?'   '+(MODEL_NAME==='مدل ۲ تایم⏱⏱ و کندل اول🕯 هم‌سطح'?'':'🕯 ')+MODEL_NUMS:'');
+  if(FD.recAt) CONTENT_ROWS.push({t:'ثبت: '+FD.recAt.date+' '+FD.recAt.utc+' UTC  |  '+FD.recAt.nyDate+' '+FD.recAt.nyTime+' NY', c:'#e0f2fe'});
   CONTENT_ROWS.unshift({t:mText, c:'#22d3ee'});
 }
 var TOTAL=0;
