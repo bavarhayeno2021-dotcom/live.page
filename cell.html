@@ -288,24 +288,23 @@ function stk(parts, res){
 // کوچک‌ترین = کوچک‌ترین عدد با علامت (مثلاً −۱۳ از −۱۲ و −۱۳ → ۱۳)
 function negHtml(nums){
   const total = sumOf(nums);
-  const small = Math.abs(Math.min(...nums));
-  const sdn = x => -digitSum(x);
-  const a = total + opSign() * small;
-  const dsS = digitSum(small);
-  const b = a - dsS;
-  const c = a + b;
-  const dsA = sdn(a), dsB = sdn(b);
-  const chain = dsA + dsB;
-  const left = sdn(c);
-  const fin = sdn(chain);
-  const ln = (x)=>'<div>'+x+'</div>';
-  return '<div class="neg2">'
-    + '<div class="row">'+total+' '+(opSign()>0?'+':'−')+' '+small+' = '+a+'<span style="margin-inline-start:14px">'+dsA+'</span></div>'
-    + '<div class="row">'+a+' − '+dsS+' = '+b+'<span style="margin-inline-start:14px">'+dsB+'</span></div>'
-    + '<div class="row">'+a+' − '+Math.abs(b)+' = '+c+'</div>'
-    + '<div class="row" style="margin-top:6px">'+left+'<span style="margin-inline-start:24px">'+chain+'</span></div>'
-    + '<div class="row res">'+fin+'</div>'
-    + '</div>';
+  const small = Math.min(...nums.map(v => Math.abs(v)));   // کوچک‌ترین عدد
+  const op = opSign() > 0 ? '+' : '−';
+  const a = total + opSign() * small;                       // حاصل جمع منهای کوچک‌ترین عدد، یک بار
+  const c = total + a;
+  const dsT = digitSum(total), dsA = digitSum(a), dsC = digitSum(c);
+  const chain = dsT + dsA;
+  const fin = total < 0 ? -digitRoot(chain) : digitRoot(chain);
+  const LINE = 'border-bottom:1px solid #d8c8ff';
+  const td = (x, al, extra) => '<td style="padding:2px 10px;text-align:'+(al||'right')+';'+(extra||'')+'">'+x+'</td>';
+  const lhs2 = total + (a < 0 ? ' − ' + Math.abs(a) : ' + ' + a);
+  return '<table dir="ltr" style="border-collapse:collapse;margin:6px auto;font-family:monospace;font-size:14px">'
+    + '<tr>'+td('')+td(total)+td(dsT)+'</tr>'
+    + '<tr>'+td(total+' '+op+' '+small,'left',LINE)+td(a,'right',LINE)+td(dsA,'right',LINE)+'</tr>'
+    + '<tr>'+td(lhs2,'left',LINE)+td(c,'right',LINE)+td('')+'</tr>'
+    + '<tr>'+td('')+td(dsC,'right',LINE)+td(chain,'right',LINE)+'</tr>'
+    + '<tr>'+td('')+td(fin)+td(fin)+'</tr>'
+    + '</table>';
 }
 function calcHtml(sums){
   const sorted = [...sums].sort((a,b)=>b-a);
@@ -333,6 +332,7 @@ function calcHtml(sums){
 }
 function extraHtml(nums, M){
   const total = sumOf(nums), small = Math.min(...nums.map(v => Math.abs(v)));
+  const finAbs = Math.abs(digitRoot(digitSum(total) + digitSum(total + opSign() * small)));   // نتیجهٔ بخش منفی (۴ در این مثال)
   const sg = total < 0 ? -1 : 1;
   const diff = total + opSign() * small;
   const sum2 = total + diff;
@@ -349,8 +349,8 @@ function extraHtml(nums, M){
   return '<div>' + L + ' × ' + M + ' = ' + H + ' &nbsp; ' + T('height') + '</div>' +
          '<div>' + wrapD(digitsH) + ' = ' + dH + '</div>' +
          '<div>' + wrapD(digitsL) + ' = ' + C + ' &nbsp; ' + T('candles') + '</div>' +
-         '<div>' + C + ' − ' + negNum(dH) + ' = ' + W + ' &nbsp; ' + T('waiting') + '</div>' +
-         '<div style="margin-top:8px">' + M + ' − ' + Math.abs(W) + ' = ' + (M - Math.abs(W)) + '</div>';
+         '<div style="border-bottom:1px solid #d8c8ff;padding-bottom:2px">' + C + ' − ' + negNum(dH) + ' = ' + W + ' &nbsp; ' + T('waiting') + '</div>' +
+         '<div style="margin-top:8px;border-bottom:1px solid #d8c8ff;padding-bottom:2px">' + M + ' − ' + finAbs + ' = ' + (M - finAbs) + '</div>';
 }
 function updateExt(nums){
   const box = document.getElementById('ext');
@@ -370,15 +370,15 @@ function digitRoot(n){             // جمع ارقام تا تک‌رقمی ش�
   while (x >= 10) x = digitSum(x);
   return x;
 }
-function plusEq(nums){             // معادلهٔ جمع: مرحلهٔ اول تفریق ds(کوچک‌ترین)، مرحلهٔ دوم جمع
+function plusEq(nums){
   const total = sumOf(nums);
-  const small = Math.min(...nums.map(v => Math.abs(v)));
-  const dsS = digitSum(small);
-  const diff = total - dsS;
+  const small = nums.reduce((x,y) => Math.abs(y) < Math.abs(x) ? y : x);   // کوچک‌ترین عدد (تک‌رقمی یا دو‌رقمی)
+  const m = Math.abs(small);
+  const diff = total - m;          // حاصل جمع منهای کوچک‌ترین عدد، یک بار
   const sum2 = total + diff;
   const dsT = digitSum(total), dsD = digitSum(diff);
   const chain = dsT + dsD;
-  return { body: nums.map((v,i) => (i ? '+' : '') + v).join(''), total, dsS, diff, sum2,
+  return { body: nums.map((v,i) => (i ? '+' : '') + v).join(''), total, dsS: m, diff, sum2,
            dsT, dsD, chain, purple: stepPurple(chain), out: digitRoot(sum2) };
 }
 function groupNums(nums, M, s){    // سه عدد هر نماد: ds(ارتفاع)، تعداد کندل، معطل (قدر مطلق)
@@ -391,7 +391,7 @@ function groupNums(nums, M, s){    // سه عدد هر نماد: ds(ارتفاع
   const suffix = digitSum(sum2) < 10 ? 0 : sg * purpleLeft(chainAbs);
   const L = pl + suffix, H = L * M, dH = sg * digitSum(H);
   const C = sg * (digitSum(L) + digitSum(M)), W = C - dH;
-  return [Math.abs(dH), Math.abs(C), Math.abs(W)];
+  return [dH, C, W];   // با علامت، بدون قدر مطلق
 }
 function stepBlock(label, e){
   // همان شکل ستونی اپ محاسبه: بالا ds(کوچک‌ترین)، چپ جمع و تفریق، راست ارقام و بنفش
@@ -403,8 +403,10 @@ function stepBlock(label, e){
     + '<div dir="ltr" class="pair">' + left + right + '</div>';
 }
 function stepEqs(nums, M){
-  const plus = plusEq(groupNums(nums, M, 1));
-  const minus = plusEq(groupNums(nums, M, -1));
+  const pos = nums.map(v => Math.abs(v));          // نماد +: همه مثبت
+  const neg = pos.map(v => -v);                    // نماد −: همه منفی
+  const plus = plusEq(groupNums(pos, M, 1));
+  const minus = plusEq(groupNums(neg, M, -1));
   const third = plusEq([24, plus.purple, minus.purple]);   // معادلهٔ ۳ = ۲۴ + بنفش ردیف ۲ + بنفش ردیف ۳
   return stepBlock('نماد +', plus) + stepBlock('نماد −', minus) + stepBlock('معادلهٔ ۳ (از دو بنفش)', third);
 }
@@ -648,5 +650,5 @@ build(null);
   });
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a629dbf1cb843835',t:'MTc5NjA0MTc4Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a629dbf1cb843835',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
