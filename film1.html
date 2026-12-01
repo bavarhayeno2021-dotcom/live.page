@@ -84,9 +84,9 @@ if(FILM_DATA){
   var tms=FD.timers||[], cds=FD.candles||[];
   var tEntry=(FD.entry&&FD.entry.time)||'', tExit=(FD.exit&&FD.exit.time)||'';
   var tmTxt=function(k){ var x=tms[k]; return x? dash(x.value)+' ('+tmHM(x.time)+')' : '—'; };
-  var MODEL_NUMS=(cds.slice(0,2).map(function(v){return dash(v);})).join('، ');
-  var MODEL_NAME=FD.model||'۲ کندل هم‌سطح';
-  NAR_L1='و زمینه‌سازی برای اجرای مدل پوزیشن از نوع '+MODEL_NAME+' '+MODEL_NUMS;
+  var MODEL_NUMS=cds.filter(function(v){return v!==undefined&&v!==null&&String(v).trim()!=='';}).join('، ');
+  var MODEL_NAME=FD.model||'—';
+  NAR_L1='و زمینه‌سازی برای اجرای مدل پوزیشن از نوع '+MODEL_NAME;
   var tStart0=(FD.start&&FD.start.time)||'';
   SCAN_ITEMS=[
     {t:'نقطهٔ شروع 🚩 '+tmHM(tStart0)+' '+tmDate(tStart0)},
@@ -98,14 +98,14 @@ if(FILM_DATA){
     {t:'کندل چهارم 🕯 '+dash(cds[3])}
   ];
   CONTENT_ROWS=[
-    {t:'💱 '+dash(FD.sym).toUpperCase(), c:'#fde68a'},
-    {t:(FD.side==='BUY'||FD.side==='SELL')?FD.side:'—', c:(FD.side==='SELL')?'#fca5a5':'#86efac'},
-    {t:'🎯 نقطهٔ ورود: '+tmHM(tEntry)+'   📆 '+tmDate(tEntry), c:'#fde68a'},
-    {t:'🕯 تعداد کندل: '+dash(FD.count), c:'#e0f2fe'},
+    {t:'نماد: '+dash(FD.sym).toUpperCase(), c:'#fde68a'},
+    {t:'جهت: '+((FD.side==='BUY'||FD.side==='SELL')?FD.side:'—'), c:(FD.side==='SELL')?'#fca5a5':'#86efac'},
+    {t:'ارتفاع: '+dash(FD.height), c:'#e0f2fe'},
+    {t:'ورود: '+tmDate(tEntry)+' '+tmHM(tEntry), c:'#fde68a'},
+    {t:'پایان: '+tmDate(tExit)+' '+tmHM(tExit), c:'#fde68a'},
+    {t:'تعداد کندل: '+dash(FD.count), c:'#e0f2fe'},
     {t:'اصلاح: '+dash(FD.fix), c:'#e0f2fe'},
-    {t:'معطلی: '+dash(FD.wait), c:'#e0f2fe'},
-    {t:'📏 ارتفاع: '+dash(FD.height), c:'#e0f2fe'},
-    {t:'🏁 نقطهٔ پایان: '+tmHM(tExit)+'   📆 '+tmDate(tExit), c:'#fde68a'}
+    {t:'معطلی: '+dash(FD.wait), c:'#e0f2fe'}
   ];
   var MT={
     'مدل عادی':'مدل عادی',
@@ -118,8 +118,8 @@ if(FILM_DATA){
     'مدل ۳ کندل 🕯🕯🕯 هم‌سطح':'مدل ۳ کندل هم‌سطح',
     'مدل ۴ کندل 🕯🕯🕯🕯 حاصل جمع هم‌سطح':'مدل ۴ کندل: حاصل جمع هم‌سطح'
   };
-  var mText='مدل پوزیشن: '+MODEL_NAME+' '+MODEL_NUMS;
-  CONTENT_ROWS.unshift({t:mText, c:'#2563eb'});
+  var mText='مدل پوزیشن: '+MODEL_NAME+(MODEL_NUMS?'   🕯 '+MODEL_NUMS:'');
+  CONTENT_ROWS.unshift({t:mText, c:'#22d3ee'});
 }
 var TOTAL=0;
 ROWS.forEach(function(R){
@@ -499,14 +499,14 @@ function scene(t){
   ];
   if(!FILM_DATA) typeBlock(FIN, 100, 14, 930, 380, 27, 19, '#fde68a', 'right');
   if(FILM_DATA && CONTENT_ROWS){
-    var CY0=82+9*28+28;   // درست زیر جملهٔ «البته»
+    var CY0=356;   // زیر جملهٔ «البته»، یک ستون با فاصلهٔ ثابت
     var acc=CONT_T0;
     CONTENT_ROWS.forEach(function(R,i){
       var len=R.chars.length;
       var n=Math.floor(clamp((t-acc)*CONT_CPS,0,len));
       acc+=len/CONT_CPS+CONT_GAP;
       if(n<=0) return;
-      outlined(R.chars.slice(0,n).join(''), 930, CY0+i*15, 14, R.c, 'right', false);
+      outlined(R.chars.slice(0,n).join(''), 930, CY0+i*16, 13, R.c, 'right', false);
     });
   }
 
@@ -526,7 +526,7 @@ function scene(t){
   if(t>=LINK_AT){
     var la=clamp((t-LINK_AT)/0.5,0,1);
     ctx.save(); ctx.globalAlpha=la;
-    outlined(LINK, W/2, H-20, 18, '#f5ecd6', 'center', true);
+    outlined(LINK, W/2, H-20, 18, '#d4af37', 'center', true);
     ctx.restore();
   }
 
@@ -587,5 +587,5 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63177adda383830',t:'MTc5NjEyMTU2MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63177adda383830',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
