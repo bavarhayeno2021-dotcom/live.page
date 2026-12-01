@@ -75,7 +75,7 @@ var FILM_DATA=(function(){
   }catch(e){ return null; }
 })();
 var SCAN_ITEMS=null, CONTENT_ROWS=null;
-var NAR_L1='و زمینه‌سازی برای اجرای مدل پوزیشن از نوع ۲ کندل هم‌سطح 6,6';
+var NAR_L1='و زمینه‌سازی برای اجرای مدل پوزیشن از نوع ۲ کندل هم‌سطح';
 if(FILM_DATA){
   var FD=FILM_DATA;
   var tmHM=function(s){ var p=String(s||'').split(' '); return p[1]||'—'; };
@@ -84,7 +84,9 @@ if(FILM_DATA){
   var tms=FD.timers||[], cds=FD.candles||[];
   var tEntry=(FD.entry&&FD.entry.time)||'', tExit=(FD.exit&&FD.exit.time)||'';
   var tmTxt=function(k){ var x=tms[k]; return x? dash(x.value)+' ('+tmHM(x.time)+')' : '—'; };
-  if(FD.model) NAR_L1='و زمینه‌سازی برای اجرای مدل پوزیشن از نوع '+FD.model;
+  var MODEL_NUMS=(cds.slice(0,2).map(function(v){return dash(v);})).join('، ');
+  var MODEL_NAME=FD.model||'۲ کندل هم‌سطح';
+  NAR_L1='و زمینه‌سازی برای اجرای مدل پوزیشن از نوع '+MODEL_NAME+' '+MODEL_NUMS;
   var tStart0=(FD.start&&FD.start.time)||'';
   SCAN_ITEMS=[
     {t:'نقطهٔ شروع 🚩 '+tmHM(tStart0)+' '+tmDate(tStart0)},
@@ -92,7 +94,8 @@ if(FILM_DATA){
     {t:'تایم دوم ⏱ '+tmTxt(1)},
     {t:'کندل اول 🕯 '+dash(cds[0])},
     {t:'کندل دوم 🕯 '+dash(cds[1])},
-    {t:'کندل سوم 🕯 '+dash(cds[2])}
+    {t:'کندل سوم 🕯 '+dash(cds[2])},
+    {t:'کندل چهارم 🕯 '+dash(cds[3])}
   ];
   CONTENT_ROWS=[
     {t:'💱 '+dash(FD.sym).toUpperCase(), c:'#fde68a'},
@@ -115,8 +118,8 @@ if(FILM_DATA){
     'مدل ۳ کندل 🕯🕯🕯 هم‌سطح':'مدل ۳ کندل هم‌سطح',
     'مدل ۴ کندل 🕯🕯🕯🕯 حاصل جمع هم‌سطح':'مدل ۴ کندل: حاصل جمع هم‌سطح'
   };
-  var mText=FD.model||'مدل پوزیشن: —';
-  CONTENT_ROWS.unshift({t:mText, c:'#67e8f9'});
+  var mText='مدل پوزیشن: '+MODEL_NAME+' '+MODEL_NUMS;
+  CONTENT_ROWS.unshift({t:mText, c:'#2563eb'});
 }
 var TOTAL=0;
 ROWS.forEach(function(R){
@@ -392,7 +395,7 @@ function scene(t){
   if(t>=BT+0.3){ mx=lerp(mx0,BX,ease(seg(t,BT+0.3,BT+1.8))); walk=(t<BT+1.8); }
   if(t>=RT){ var rp=seg(t,RT,RT+1.4); ly=FAR-760*rp*rp; mx=BX; walk=false; }
   var SCANS=SCAN_ITEMS||[{t:'نقطهٔ شروع 🚩 20:00 27oct'},{t:'تایم اول ⏱ 21'},{t:'تایم دوم ⏱ 10'},{t:'کندل اول 🕯 6'},{t:'کندل دوم 🕯 6'}];
-  var SCANT=[3,15,27,39,51,63];   // هر ۱۲ ثانیه یک مورد، از لحظهٔ ورود آدمک
+  var SCANT=[3,15,27,39,51,63,75];   // هر ۱۲ ثانیه یک مورد، از لحظهٔ ورود آدمک
   var blink=false;
   SCANT.forEach(function(s0){ if(t>=s0 && t<s0+1.2 && Math.floor((t-s0)*8)%2===0) blink=true; });
   var m={walk:walk, ph:t*5, look: walk?0:Math.sin(t*1.3)*0.6, rAng:0.55, led:blink?'#22c55e':null};
@@ -541,7 +544,7 @@ function bgmPickSrc(){
   if(bgmEl) bgmEl.src=f;
 }
 bgmPickSrc();
-function bgmGainFor(){ return (st.speed===1)?0.45:0; }
+function bgmGainFor(){ return 0.45; }
 function bgmSetup(){
   if(bgmNode||!actx||!bgmEl) return;
   try{
@@ -584,5 +587,5 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60339c9296135e8',t:'MTc5NTYzNjY4MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60339c9296135e8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63177adda383830',t:'MTc5NjEyMTU2MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63177adda383830',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
