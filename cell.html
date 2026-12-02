@@ -327,7 +327,7 @@ function calcHtmlCore(sums, opOverride){
   const sg = total < 0 ? -1 : 1;           // اگر کل منفی باشد همه چیز منفی است
   const sd = x => sg * digitSum(x);
   const sp = x => sg * purpleLeft(x);
-  const diff = total + (opOverride !== undefined ? opOverride : opSign()) * small;
+  const diff = total + (opOverride !== undefined ? opOverride : opSign()) * stepSm(small);
   const dsT = sd(total), dsD = sd(diff);
   const sum2 = total + diff;
   const chain = dsT + dsD;
@@ -345,9 +345,9 @@ function calcHtmlCore(sums, opOverride){
 }
 function extraHtml(nums, M){
   const total = sumOf(nums), small = Math.min(...nums.map(v => Math.abs(v)));
-  const finAbs = Math.abs(digitRoot(digitSum(total) + digitSum(total + opSign() * small)));   // نتیجهٔ بخش منفی (۴ در این مثال)
+  const finAbs = Math.abs(digitRoot(digitSum(total) + digitSum(total + opSign() * stepSm(small))));   // نتیجهٔ بخش منفی (۴ در این مثال)
   const sg = total < 0 ? -1 : 1;
-  const diff = total + opSign() * small;
+  const diff = total + opSign() * stepSm(small);
   const sum2 = total + diff;
   // ستون چپ معادلهٔ بالا همان بنفش ستون چپ محاسبه است (با قدر مطلق، مثلاً ۵۱ → ۷)
   const sum2A = 2 * Math.abs(total) + opSign() * small;
@@ -361,7 +361,12 @@ function extraHtml(nums, M){
   const wrapD = list => (sg < 0 ? '-(' : '') + list.join('+') + (sg < 0 ? ')' : '');
   const digitsH = String(Math.abs(H)).split('');
   const digitsL = [String(Math.abs(L)), String(M)];
-  return '<div><span class="badge">' + L + '</span> × ' + M + ' = ' + H + ' &nbsp; ' + T('height') + '</div>' +
+  const opTxt = opSign() < 0 ? ' − ' : ' + ';
+  // هر بنفش در بالای × با محاسبه نشان داده می‌شود
+  const calcLine = '<div style="direction:ltr;opacity:.85;font-size:13px">2 × ' + Math.abs(total) + opTxt + small + ' = ' + sum2A + ' → بنفش ' + purpleLeft(sum2A) + '</div>' +
+    (suffix !== 0 ? '<div style="direction:ltr;opacity:.85;font-size:13px">' + digitSum(total) + ' + ' + digitSum(diff) + ' = ' + chainAbs + ' → بنفش ' + purpleLeft(chainAbs) + '</div>' : '');
+  const Lshow = suffix !== 0 ? '<span class="badge">' + pl + '</span> + <span class="badge">' + suffix + '</span> = <span class="badge">' + L + '</span>' : '<span class="badge">' + L + '</span>';
+  return calcLine + '<div>' + Lshow + ' × ' + M + ' = ' + H + ' &nbsp; ' + T('height') + '</div>' +
          '<div>' + wrapD(digitsH) + ' = ' + dH + '</div>' +
          '<div>' + wrapD(digitsL) + ' = ' + C + ' &nbsp; ' + T('candles') + '</div>' +
          '<div style="border-bottom:1px solid #d8c8ff;padding-bottom:2px">' + C + ' − ' + negNum(dH) + ' = ' + (sg < 0 ? -Math.abs(W) : W) + ' &nbsp; ' + T('waiting') + '</div>' +
@@ -385,10 +390,12 @@ function digitRoot(n){             // جمع ارقام تا تک‌رقمی ش�
   while (x >= 10) x = digitSum(x);
   return x;
 }
+// کوچک‌ترین عدد: اگر یک‌رقمی است همان عدد؛ اگر دو‌رقمی است جمع رقم‌هایش (۱۰ → ۱)
+function stepSm(x){ const a = Math.abs(x); return a >= 10 ? digitSum(a) : a; }
 function plusEq(nums){
   const total = sumOf(nums);
   const small = nums.reduce((x,y) => Math.abs(y) < Math.abs(x) ? y : x);   // کوچک‌ترین عدد (تک‌رقمی یا دو‌رقمی)
-  const m = Math.abs(small);
+  const m = stepSm(small);
   const diff = total - m;          // حاصل جمع منهای کوچک‌ترین عدد، یک بار
   const sum2 = total + diff;
   const dsT = digitSum(total), dsD = digitSum(diff);
@@ -399,7 +406,7 @@ function plusEq(nums){
 function groupNums(nums, M, s){    // سه عدد هر نماد: ds(ارتفاع)، تعداد کندل، معطل (قدر مطلق)
   const total = sumOf(nums), small = Math.min(...nums.map(v => Math.abs(v)));
   const sg = total < 0 ? -1 : 1;
-  const diff = total - small;   // منهای کوچک‌ترین عدد (قدر مطلق)، برای مثبت و منفی یکسان
+  const diff = total - stepSm(small);   // منهای کوچک‌ترین عدد (یا جمع رقم‌های آن اگر دو‌رقمی باشد)
   const sum2 = total + diff;
   const pl = sg < 0 ? -purpleLeft(2 * Math.abs(total) - small) : sg * purpleLeft(sum2);   // طرف −: بنفش همان معادلهٔ بالای × (۲|کل|−کوچک‌ترین)
   const chainAbs = digitSum(total) + digitSum(diff);
