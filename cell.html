@@ -307,9 +307,24 @@ function negHtml(nums){
     + '</table>';
 }
 function calcHtml(sums){
+  // بلوک منفی = همان معادلهٔ +، با مقدار قدر مطلق؛ بنفش چپ حذف و بنفش راست (روی خط زنجیرهٔ ستون راست) فعال
+  if (sumOf(sums) < 0) {
+    let h = calcHtmlCore(sums.map(v => Math.abs(v)));
+    h = h.replace(/<span class="badge">[^<]*<\/span>(?=<div class="stk">)/, '');
+    const k = h.lastIndexOf('<div class="side">');
+    if (k >= 0) {
+      const head = h.slice(0, k), tail = h.slice(k);
+      const tail2 = tail.replace(/<div class="ln">(\d+)<\/div>/, (m, c) => '<div class="ln">'+c+'<span class="badge">'+purpleLeft(Number(c))+'</span></div>');
+      h = head + tail2;
+    }
+    return h;
+  }
+  return calcHtmlCore(sums);
+}
+function calcHtmlCore(sums){
   const sorted = [...sums].sort((a,b)=>b-a);
   const total = sumOf(sorted);
-  if (total < 0) return negHtml(sums);
+  // منفی‌ها هم با شکل معادلهٔ + نوشته می‌شوند (negHtml جدولی کنار گذاشته شد)
   const small = Math.min(...sums.map(v => Math.abs(v)));
   const sg = total < 0 ? -1 : 1;           // اگر کل منفی باشد همه چیز منفی است
   const sd = x => sg * digitSum(x);
