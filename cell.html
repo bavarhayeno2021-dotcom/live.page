@@ -307,21 +307,19 @@ function negHtml(nums){
     + '</table>';
 }
 function calcHtml(sums){
-  // بلوک منفی = همان معادلهٔ +، با مقدار قدر مطلق؛ بنفش چپ حذف و بنفش راست (روی خط زنجیرهٔ ستون راست) فعال
+  // معادلهٔ بالای × (#calc): وقتی کل منفی است، همان شکل + با قدر مطلق نمایش داده می‌شود
+  // بنفش سمت چپ (روی ۵۱) فعال می‌ماند و بنفش سمت راست نشان داده نمی‌شود
   if (sumOf(sums) < 0) {
-    let h = calcHtmlCore(sums.map(v => Math.abs(v)));
-    h = h.replace(/<span class="badge">[^<]*<\/span>(?=<div class="stk">)/, '');
-    const k = h.lastIndexOf('<div class="side">');
-    if (k >= 0) {
-      const head = h.slice(0, k), tail = h.slice(k);
-      const tail2 = tail.replace(/<div class="ln">(\d+)<\/div>/, (m, c) => '<div class="ln">'+c+'<span class="badge">'+purpleLeft(Number(c))+'</span></div>');
-      h = head + tail2;
-    }
+    // عدد دوم بزرگ‌تر از عدد بالایی (|کل| + کوچک‌ترین)؛ بنفش سمت چپ همان ۷ معادلهٔ بالای × می‌ماند (۵۱ → ۷)
+    const absT = Math.abs(sumOf(sums)), small = Math.min(...sums.map(v => Math.abs(v)));
+    const p7 = purpleLeft(2 * absT - small);
+    let h = calcHtmlCore(sums.map(v => Math.abs(v)), 1);
+    h = h.replace(/<span class="badge">[^<]*<\/span>(?=<div class="stk">)/, '<span class="badge">' + p7 + '</span>');
     return h;
   }
   return calcHtmlCore(sums);
 }
-function calcHtmlCore(sums){
+function calcHtmlCore(sums, opOverride){
   const sorted = [...sums].sort((a,b)=>b-a);
   const total = sumOf(sorted);
   // منفی‌ها هم با شکل معادلهٔ + نوشته می‌شوند (negHtml جدولی کنار گذاشته شد)
@@ -329,7 +327,7 @@ function calcHtmlCore(sums){
   const sg = total < 0 ? -1 : 1;           // اگر کل منفی باشد همه چیز منفی است
   const sd = x => sg * digitSum(x);
   const sp = x => sg * purpleLeft(x);
-  const diff = total + opSign() * small;
+  const diff = total + (opOverride !== undefined ? opOverride : opSign()) * small;
   const dsT = sd(total), dsD = sd(diff);
   const sum2 = total + diff;
   const chain = dsT + dsD;
@@ -351,20 +349,22 @@ function extraHtml(nums, M){
   const sg = total < 0 ? -1 : 1;
   const diff = total + opSign() * small;
   const sum2 = total + diff;
-  const pl = sg * purpleLeft(sum2);
+  // ستون چپ معادلهٔ بالا همان بنفش ستون چپ محاسبه است (با قدر مطلق، مثلاً ۵۱ → ۷)
+  const sum2A = 2 * Math.abs(total) + opSign() * small;
+  const pl = sg * purpleLeft(sum2A);
   const chainAbs = digitSum(total) + digitSum(diff);
   // اگر خروجی ستون چپ تک‌رقمی باشد پسوند وجود ندارد
-  const suffix = digitSum(sum2) < 10 ? 0 : sg * purpleLeft(chainAbs);
+  const suffix = digitSum(sum2A) < 10 ? 0 : sg * purpleLeft(chainAbs);
   const L = pl + suffix, H = L * M, dH = sg * digitSum(H);
   const C = sg * (digitSum(L) + digitSum(M)), W = C - dH;
   const negNum = x => x < 0 ? '(' + x + ')' : String(x);
   const wrapD = list => (sg < 0 ? '-(' : '') + list.join('+') + (sg < 0 ? ')' : '');
   const digitsH = String(Math.abs(H)).split('');
   const digitsL = String(Math.abs(L)).split('').concat(String(Math.abs(M)).split(''));
-  return '<div>' + L + ' × ' + M + ' = ' + H + ' &nbsp; ' + T('height') + '</div>' +
+  return '<div><span class="badge">' + L + '</span> × ' + M + ' = ' + H + ' &nbsp; ' + T('height') + '</div>' +
          '<div>' + wrapD(digitsH) + ' = ' + dH + '</div>' +
          '<div>' + wrapD(digitsL) + ' = ' + C + ' &nbsp; ' + T('candles') + '</div>' +
-         '<div style="border-bottom:1px solid #d8c8ff;padding-bottom:2px">' + C + ' − ' + negNum(dH) + ' = ' + W + ' &nbsp; ' + T('waiting') + '</div>' +
+         '<div style="border-bottom:1px solid #d8c8ff;padding-bottom:2px">' + C + ' − ' + negNum(dH) + ' = ' + (sg < 0 ? -Math.abs(W) : W) + ' &nbsp; ' + T('waiting') + '</div>' +
          '<div style="margin-top:8px;border-bottom:1px solid #d8c8ff;padding-bottom:2px">' + M + ' − ' + finAbs + ' = ' + (M - finAbs) + '</div>';
 }
 function updateExt(nums){
@@ -422,7 +422,7 @@ function stepEqs(nums, M){
   const pos = nums.map(v => Math.abs(v));          // نماد +: همه مثبت
   const neg = pos.map(v => -v);                    // نماد −: همه منفی
   const plus = plusEq(groupNums(pos, M, 1));
-  const minus = plusEq(groupNums(neg, M, -1));
+  const minus = plusEq(groupNums(neg, M, -1).map(v => Math.abs(v)));   // نماد −: قدر مطلق سه عدد، سپس همان روش + (۱۸ − ۳ = ۱۵)
   const third = plusEq([24, plus.purple, minus.purple]);   // معادلهٔ ۳ = ۲۴ + بنفش ردیف ۲ + بنفش ردیف ۳
   return stepBlock('نماد +', plus) + stepBlock('نماد −', minus) + stepBlock('معادلهٔ ۳ (از دو بنفش)', third);
 }
