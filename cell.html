@@ -354,13 +354,13 @@ function extraHtml(nums, M){
   const pl = sg * purpleLeft(sum2A);
   const chainAbs = digitSum(total) + digitSum(diff);
   // اگر خروجی ستون چپ تک‌رقمی باشد پسوند وجود ندارد
-  const suffix = digitSum(sum2A) < 10 ? 0 : sg * purpleLeft(chainAbs);
+  const suffix = (sg < 0 || digitSum(sum2A) < 10) ? 0 : sg * purpleLeft(chainAbs);   // طرف −: فقط یک بنفش
   const L = pl + suffix, H = L * M, dH = sg * digitSum(H);
-  const C = sg * (digitSum(L) + digitSum(M)), W = C - dH;
+  const C = sg * (Math.abs(L) + M), W = C - dH;   // تعداد کندل = L + M (مثلاً ۷+۸=۱۵)
   const negNum = x => x < 0 ? '(' + x + ')' : String(x);
   const wrapD = list => (sg < 0 ? '-(' : '') + list.join('+') + (sg < 0 ? ')' : '');
   const digitsH = String(Math.abs(H)).split('');
-  const digitsL = String(Math.abs(L)).split('').concat(String(Math.abs(M)).split(''));
+  const digitsL = [String(Math.abs(L)), String(M)];
   return '<div><span class="badge">' + L + '</span> × ' + M + ' = ' + H + ' &nbsp; ' + T('height') + '</div>' +
          '<div>' + wrapD(digitsH) + ' = ' + dH + '</div>' +
          '<div>' + wrapD(digitsL) + ' = ' + C + ' &nbsp; ' + T('candles') + '</div>' +
@@ -401,11 +401,11 @@ function groupNums(nums, M, s){    // سه عدد هر نماد: ds(ارتفاع
   const sg = total < 0 ? -1 : 1;
   const diff = total - small;   // منهای کوچک‌ترین عدد (قدر مطلق)، برای مثبت و منفی یکسان
   const sum2 = total + diff;
-  const pl = sg * purpleLeft(sum2);
+  const pl = sg < 0 ? -purpleLeft(2 * Math.abs(total) - small) : sg * purpleLeft(sum2);   // طرف −: بنفش همان معادلهٔ بالای × (۲|کل|−کوچک‌ترین)
   const chainAbs = digitSum(total) + digitSum(diff);
-  const suffix = digitSum(sum2) < 10 ? 0 : sg * purpleLeft(chainAbs);
+  const suffix = (sg < 0 || digitSum(sum2) < 10) ? 0 : sg * purpleLeft(chainAbs);   // طرف −: فقط یک بنفش
   const L = pl + suffix, H = L * M, dH = sg * digitSum(H);
-  const C = sg * (digitSum(L) + digitSum(M)), W = C - dH;
+  const C = sg * (Math.abs(L) + M), W = C - dH;   // تعداد کندل = L + M
   // هر سه عدد هم‌علامت با حاصل جمع: نماد + همه مثبت، نماد − همه منفی
   return [sg*Math.abs(dH), sg*Math.abs(C), sg*Math.abs(W)];
 }
