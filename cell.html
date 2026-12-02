@@ -294,7 +294,7 @@ function negHtml(nums){
   const c = total + a;
   const dsT = digitSum(total), dsA = digitSum(a), dsC = digitSum(c);
   const chain = dsT + dsA;
-  const fin = total < 0 ? -digitRoot(chain) : digitRoot(chain);
+  const fin = digitRoot(chain);   // جواب آخر همیشه مثبت
   const LINE = 'border-bottom:1px solid #d8c8ff';
   const td = (x, al, extra) => '<td style="padding:2px 10px;text-align:'+(al||'right')+';'+(extra||'')+'">'+x+'</td>';
   const lhs2 = total + (a < 0 ? ' − ' + Math.abs(a) : ' + ' + a);
@@ -302,7 +302,7 @@ function negHtml(nums){
     + '<tr>'+td('')+td(total)+td(dsT)+'</tr>'
     + '<tr>'+td(total+' '+op+' '+small,'left',LINE)+td(a,'right',LINE)+td(dsA,'right',LINE)+'</tr>'
     + '<tr>'+td(lhs2,'left',LINE)+td(c,'right',LINE)+td('',  'right',LINE)+'</tr>'
-    + '<tr>'+td('',  'right',LINE)+td(dsC,'right',LINE)+td(chain,'right',LINE)+'</tr>'
+    + '<tr>'+td('',  'right',LINE)+td(dsC,'right',LINE)+td(chain+' <span class="badge">'+purpleLeft(chain)+'</span>','right',LINE)+'</tr>'
     + '<tr>'+td('')+td(fin)+td(fin)+'</tr>'
     + '</table>';
 }
@@ -384,14 +384,15 @@ function plusEq(nums){
 function groupNums(nums, M, s){    // سه عدد هر نماد: ds(ارتفاع)، تعداد کندل، معطل (قدر مطلق)
   const total = sumOf(nums), small = Math.min(...nums.map(v => Math.abs(v)));
   const sg = total < 0 ? -1 : 1;
-  const diff = total + s * small;
+  const diff = total - small;   // منهای کوچک‌ترین عدد (قدر مطلق)، برای مثبت و منفی یکسان
   const sum2 = total + diff;
   const pl = sg * purpleLeft(sum2);
   const chainAbs = digitSum(total) + digitSum(diff);
   const suffix = digitSum(sum2) < 10 ? 0 : sg * purpleLeft(chainAbs);
   const L = pl + suffix, H = L * M, dH = sg * digitSum(H);
   const C = sg * (digitSum(L) + digitSum(M)), W = C - dH;
-  return [dH, C, W];   // با علامت، بدون قدر مطلق
+  // هر سه عدد هم‌علامت با حاصل جمع: نماد + همه مثبت، نماد − همه منفی
+  return [sg*Math.abs(dH), sg*Math.abs(C), sg*Math.abs(W)];
 }
 function stepBlock(label, e){
   // همان شکل ستونی اپ محاسبه: بالا ds(کوچک‌ترین)، چپ جمع و تفریق، راست ارقام و بنفش
